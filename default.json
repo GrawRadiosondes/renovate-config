@@ -74,7 +74,7 @@
   "hostRules": [
     {
       "description": "Private npm packages on GitHub Packages (e.g. @grawradiosondes/ci). Renovate's own token can't read them, and the npm registry there only accepts classic PATs, so this uses an org secret on the Mend portal holding a classic PAT with only read:packages.",
-      "matchHost": "https://npm.pkg.github.com",
+      "matchHost": "npm.pkg.github.com",
       "hostType": "npm",
       "token": "{{ secrets.GITHUB_PACKAGES_TOKEN }}"
     }
