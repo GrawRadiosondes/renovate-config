@@ -1,0 +1,75 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate config without the graw-only GitHub Packages host rule. Repos outside the GrawRadiosondes Mend org (e.g. personal repos) extend this, since they can't resolve the GITHUB_PACKAGES_TOKEN org secret and Renovate stops on an unknown secret.",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
+  ],
+  "dependencyDashboard": true,
+  "assignees": [
+    "nikcani"
+  ],
+  "platformAutomerge": true,
+  "osvVulnerabilityAlerts": true,
+  "dependencyDashboardOSVVulnerabilitySummary": "all",
+  "minimumReleaseAge": null,
+  "internalChecksFilter": "strict",
+  "updateNotScheduled": false,
+  "vulnerabilityAlerts": {
+    "labels": [
+      "security"
+    ],
+    "automerge": true,
+    "automergeType": "pr"
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": [
+      "* 0-4 * * 1"
+    ],
+    "automerge": true,
+    "automergeType": "pr"
+  },
+  "logLevelRemap": [
+    {
+      "description": "The lock file maintenance schedule is a multi-hour window on purpose, so Renovate runs several times inside it. Once the first run has refreshed the lock file, every later run in the same window rebuilds the branch, finds nothing to write and warns 'Detected empty commit - aborting git push', which then shows up as a repository problem on the dependency dashboard. Nothing is broken when that happens, so demote it to info instead of letting it flag the dashboard.",
+      "matchMessage": "/^Detected empty commit/",
+      "newLogLevel": "info"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "matchDepTypes": [
+        "devDependencies",
+        "require-dev"
+      ],
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "description": "Batch every non-major update into a single weekly pull request. These updates automerge, and a repository that releases on every green push to its default branch therefore turns one pull request per upstream patch release into one release, tag and container image per upstream patch release. Grouping alone does not fix that - 'group:allNonMajor' was already in place and every update still arrived as its own pull request on the shared branch, because without a schedule Renovate opens and merges that branch the moment any single dependency publishes. This rule replaces 'group:allNonMajor' so the group also covers 'pin' and 'digest' updates, which it does not match. It must stay last, so its group name wins over the ones 'group:monorepos' and 'group:recommended' set. Monday 00:00-04:59 UTC is a five-hour window on purpose: a schedule only tells Renovate to skip runs outside it, so a window shorter than three to four hours risks being missed entirely. Security fixes are unaffected: Renovate always ignores the schedule for vulnerability alerts, and their defaults reset both the group name and the minimum release age.",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-minor-patch",
+      "schedule": [
+        "* 0-4 * * 1"
+      ]
+    }
+  ]
+}
