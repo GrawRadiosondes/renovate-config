@@ -9,6 +9,13 @@
       "matchHost": "npm.pkg.github.com",
       "hostType": "npm",
       "token": "{{ secrets.GITHUB_PACKAGES_TOKEN }}"
+    },
+    {
+      "description": "graw's internal Python package index (grawgo, nomad-decoder). It only answers the `reader` account, so without this rule lookups and uv lock file updates fail with 401. The password is an org secret on the Mend portal.",
+      "matchHost": "pypi.app.graw-ops.com",
+      "hostType": "pypi",
+      "username": "reader",
+      "password": "{{ secrets.GRAW_PYPI_PASSWORD }}"
     }
   ]
 }
